@@ -1,0 +1,15 @@
+.header { position: relative; z-index: 2; flex: none; height: calc(96px + env(safe-area-inset-top)); }
+.header > svg { width: 100%; height: 100%; }
+.pause {
+  position: absolute; inset-block-start: calc(var(--s3) + env(safe-area-inset-top)); left: 0; width: 52px; height: 48px; display: grid; place-items: center;
+  background: var(--ink); color: var(--milk); border-radius: 0 var(--r) var(--r) 0;
+}
+.boxes { position: absolute; inset-block-start: calc(var(--s3) + env(safe-area-inset-top)); right: var(--s2); display: flex; gap: 2px; }
+.boxes > div {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 44px; min-width: 112px; padding: 0 var(--s3);
+  background: var(--milk); color: var(--ink); font-size: var(--t-label); font-weight: 700;
+}
+.boxes > div:first-child { border-radius: var(--r) 0 0 var(--r); }
+.boxes > div:last-child { border-radius: 0 var(--r) var(--r) 0; min-width: 124px; }
+.boxes > .urgent { background: var(--stop); color: var(--milk); }
+.boxes b { font: 700 var(--t-title)/1 var(--display); font-variant-numeric: tabular-nums; }

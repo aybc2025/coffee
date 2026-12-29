@@ -1,0 +1,10 @@
+.left, .right {
+  position: absolute; z-index: 2; inset-block-end: var(--s4); width: 60px; height: 128px; display: grid; place-items: center; align-content: center; gap: var(--s2);
+  background: var(--ink); color: #6cc3e2;
+}
+.left { left: 0; border-radius: 0 var(--r) var(--r) 0; }
+/* Clear of two full rails, and level with the machine room on taller phones. */
+.right { right: 0; inset-block-end: clamp(var(--s4), 100% - 456px, 190px); border-radius: var(--r) 0 0 var(--r); }
+.left > svg:first-child, .right > svg:first-child { width: 40px; height: 56px; overflow: hidden; }
+.arrow { width: 22px; height: 26px; }
+.ready { background: var(--go); color: #fff; }

@@ -1,29 +1,28 @@
 import Button from '../components/Button.jsx';
-import Stars from '../components/Stars.jsx';
+import Panel from '../components/Panel.jsx';
 import { useSettings } from '../hooks/useSettings.jsx';
 import css from './ResultsScreen.module.css';
 
-export default function ResultsScreen({ result, shift, onAgain, onNext, onLeave }) {
+export default function ResultsScreen({ result, level, onAgain, onNext, onLeave }) {
   const { t } = useSettings();
-  const { score, stars, isBest, stats } = result;
+  const { score, bonus, passed, isBest, stats } = result;
   const words = t.results;
-  const target = shift.stars[stars];
+  const rows = [
+    [words.served, t.of(stats.served, level.orders)], [words.best1000, stats.best], [words.lost, stats.lost], [words.bonus, bonus.toLocaleString('en')],
+  ];
   return (
     <main className={css.screen}>
-      <h1>{t.shift(shift.id)}</h1>
-      <Stars count={stars} large />
-      <p className={css.score}>{score.toLocaleString('en')}</p>
-      <p>{isBest && `${words.best}. `}{target ? words.next((target - score).toLocaleString('en')) : words.all}</p>
-      <dl>
-        {['served', 'perfect', 'lost', 'bestRun'].map((key) => (
-          <div key={key}><dt>{words[key]}</dt><dd>{stats[key]}</dd></div>
-        ))}
-      </dl>
-      <div className={css.actions}>
-        {onNext && <Button onClick={onNext}>{words.nextShift}</Button>}
-        <Button quiet={Boolean(onNext)} onClick={onAgain}>{words.again}</Button>
-        <Button quiet onClick={onLeave}>{t.leave}</Button>
-      </div>
+      <Panel>
+        <h1>{passed ? words.passed : words.closed}</h1>
+        <p className={css.score}>{score.toLocaleString('en')}</p>
+        <p>{isBest && `${words.newBest}. `}{passed ? t.level(level.id) : words.missing(level.orders - stats.served)}</p>
+        <dl>{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+        <div className={css.actions}>
+          {onNext && <Button onClick={onNext}>{words.next}</Button>}
+          <Button quiet={Boolean(onNext)} onClick={onAgain}>{words.again}</Button>
+          <Button quiet onClick={onLeave}>{t.leave}</Button>
+        </div>
+      </Panel>
     </main>
   );
 }

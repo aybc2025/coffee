@@ -1,0 +1,7 @@
+.cover {
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s4); padding: var(--s8); text-align: center; background: rgb(44 26 16 / 0.95);
+}
+.cover h1 { font-size: var(--t-hero); }
+.cover p { font-size: var(--t-lead); }
+.cover button { width: 100%; max-width: 280px; }

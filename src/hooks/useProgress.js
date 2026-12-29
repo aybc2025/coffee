@@ -1,29 +1,31 @@
 import { useCallback, useState } from 'react';
-import { SHIFTS } from '../config/shifts.js';
-import { readStore, writeStore } from './storage.js';
+import { LEVELS } from '../config/levels.js';
+import { loadStore, writeStore } from './storage.js';
 
 function load() {
-  const saved = readStore().best ?? {};
-  const valid = SHIFTS.map(({ id }) => [id, saved[id]]).filter(
-    ([, b]) => Number.isFinite(b?.score) && [0, 1, 2, 3].includes(b?.stars),
-  );
-  return Object.fromEntries(valid);
+  const { best = {}, cleared } = loadStore();
+  const scores = LEVELS.map(({ id }) => [id, best?.[id]]).filter(([, score]) => Number.isFinite(score));
+  return {
+    best: Object.fromEntries(scores),
+    cleared: Number.isInteger(cleared) ? Math.min(Math.max(cleared, 0), LEVELS.length) : 0,
+  };
 }
 
 export function useProgress() {
-  const [best, setBest] = useState(load);
+  const [progress, setProgress] = useState(load);
 
   // Returns true when this score beats the saved one.
-  const record = useCallback((id, score, stars) => {
-    if (score <= (best[id]?.score ?? 0)) return false;
-    const next = { ...best, [id]: { score, stars } };
-    setBest(next);
-    writeStore({ best: next });
-    return true;
-  }, [best]);
+  const record = useCallback((id, score, passed) => {
+    const isBest = score > (progress.best[id] ?? 0);
+    const next = {
+      best: isBest ? { ...progress.best, [id]: score } : progress.best,
+      cleared: passed ? Math.max(progress.cleared, id) : progress.cleared,
+    };
+    setProgress(next);
+    writeStore(next);
+    return isBest;
+  }, [progress]);
 
-  const isOpen = (id) => id === 1 || (best[id - 1]?.stars ?? 0) > 0;
-  const openIds = SHIFTS.filter((s) => isOpen(s.id)).map((s) => s.id);
-  const nextId = openIds.find((id) => !best[id]?.stars) ?? openIds.at(-1);
-  return { best, record, isOpen, nextId };
+  const { best, cleared } = progress;
+  return { best, cleared, record, nextId: Math.min(cleared + 1, LEVELS.length) };
 }

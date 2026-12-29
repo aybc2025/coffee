@@ -1,7 +1,8 @@
-.ticket { width: 100%; display: grid; gap: 6px; padding: 6px; border-radius: var(--r); background: var(--milk); }
-.items { display: flex; justify-content: center; gap: 2px; }
-.items svg { width: 34px; height: 34px; flex: 0 1 auto; }
-.bar, .late { height: 9px; border-radius: 5px; overflow: hidden; background: rgb(36 22 64 / 0.16); }
-.bar i, .late i { display: block; height: 100%; background: var(--cobalt); transform-origin: left; }
-[dir='rtl'] .bar i, [dir='rtl'] .late i { transform-origin: right; }
-.late i { background: var(--tomato); }
+.ticket {
+  position: relative; height: 100%; background: linear-gradient(transparent 78%, rgb(58 32 19 / 0.1) 78% 80%, transparent 80%) var(--paper);
+  transform-origin: top; animation: hang var(--enter) var(--ease-out);
+}
+.ticket span { position: absolute; width: 56%; top: 10%; left: 22%; }
+.ticket span:first-child:not(:last-child) { left: 6%; }
+.ticket span + span { left: 38%; top: 32%; }
+@keyframes hang { from { opacity: 0; transform: translateY(-16px); } }

@@ -1,11 +1,10 @@
 .knob {
-  width: min(72px, 88%); aspect-ratio: 1; flex: none; display: grid; place-items: center; border-radius: 50%;
-  border: 5px solid var(--deep); background: var(--deep); color: var(--periwinkle);
-  transition: transform var(--press) var(--ease-out);
+  width: min(76px, 92%); aspect-ratio: 1; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 6px solid #1d5237; background: #0a2417; color: #1f4a33; transition: transform var(--press) var(--ease-out);
 }
-.knob svg { width: 58%; }
+.knob svg { width: 68%; }
 .knob:active { transform: scale(0.95); }
-.filled { background: var(--milk); border-color: var(--milk); color: var(--cobalt); }
-.ready { background: var(--go); border-color: var(--milk); color: var(--plum); }
-.spoiled { background: var(--tomato); border-color: var(--milk); color: var(--milk); }
-.ready:focus-visible { outline-color: var(--plum); }
+.filled, .ready, .wrong, .overflowed { border-color: #d3ead9; color: #fff; }
+.filled { background: var(--pour); }
+.ready { background: var(--go); }
+.wrong, .overflowed { background: var(--stop); }

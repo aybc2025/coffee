@@ -1,73 +1,72 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Customer from '../components/game/Customer.jsx';
-import Hud from '../components/game/Hud.jsx';
+import Countdown from '../components/game/Countdown.jsx';
+import Header from '../components/game/Header.jsx';
 import JarTray from '../components/game/JarTray.jsx';
-import PauseSheet from '../components/game/PauseSheet.jsx';
+import Machine from '../components/game/Machine.jsx';
+import PausePanel from '../components/game/PausePanel.jsx';
 import Popup from '../components/game/Popup.jsx';
-import SkyWindow from '../components/game/SkyWindow.jsx';
-import Station from '../components/game/Station.jsx';
-import { SHIFT_SECONDS } from '../config/constants.js';
+import TicketRails from '../components/game/TicketRails.jsx';
+import WalkButton from '../components/game/WalkButton.jsx';
 import { DRINKS } from '../config/drinks.js';
-import { stationPhase } from '../engine/engine.js';
 import { useAutoPause } from '../hooks/useAutoPause.js';
 import { useGame } from '../hooks/useGame.js';
 import { useSettings } from '../hooks/useSettings.jsx';
-import { useSound } from '../hooks/useSound.js';
 import css from './GameScreen.module.css';
 
-const SPOKEN = ['served', 'lost', 'overflow', 'noMatch', 'cupFull', 'noCup', 'closed'];
-const CLOSING_MS = 1000;
+const CLOSING_MS = 1200;
 
-export default function GameScreen({ shift, onClose, onLeave }) {
+// The rooms keep their places in every language: tickets on the left, machine on the right.
+export default function GameScreen({ level, sound, onClose, onLeave }) {
   const { settings } = useSettings();
-  const sound = useSound(settings.sound);
   const [popup, setPopup] = useState(null);
-  const play = useGame(shift, settings.relaxed, (event) => {
-    sound.play(event.perfect ? 'perfect' : event.kind);
-    if (SPOKEN.includes(event.kind)) setPopup(event);
+  const [room, setRoom] = useState('tickets');
+  const play = useGame(level, settings.relaxed, (event) => {
+    sound.play(event.kind);
+    if (event.kind === 'go') sound.music(true);
+    if (event.nonce) setPopup(event);
   });
   const { game, status, pause } = play;
+  const paused = status === 'paused';
   useAutoPause(pause);
 
+  useEffect(() => { if (paused) sound.hold(); }, [paused, sound]);
+  useEffect(() => () => { sound.music(false); }, [sound]);
   useEffect(() => {
     if (status !== 'closed') return undefined;
-    const timer = setTimeout(() => onClose({ shiftId: shift.id, score: game.score, stats: { ...game.stats } }), CLOSING_MS);
+    sound.music(false);
+    const { score, bonus, stats } = game;
+    const timer = setTimeout(() => onClose({ levelId: level.id, score, bonus, stats: { ...stats } }), CLOSING_MS);
     return () => clearTimeout(timer);
-  }, [status, game, shift, onClose]);
+  }, [status, game, level, onClose, sound]);
 
-  const { brew, hold } = sound;
-  const pouring = game.over ? '' : game.stations
-    .flatMap((s, i) => (['pouring', 'ready'].includes(stationPhase(s)) ? [i] : []))
-    .join();
-  useEffect(() => { brew(pouring ? pouring.split(',').map(Number) : []); }, [brew, pouring]);
-  useEffect(() => { if (status === 'paused') hold(); }, [hold, status]);
+  const jars = useMemo(() => DRINKS.slice(0, level.jars), [level]);
+  const walk = useCallback(() => {
+    sound.play('walk');
+    setRoom((now) => (now === 'tickets' ? 'machine' : 'tickets'));
+  }, [sound]);
+  const again = (action) => () => { sound.unlock(); action(); };
+  const restart = () => { sound.music(false); setPopup(null); setRoom('tickets'); play.restart(); };
 
-  const begin = useCallback((action) => () => { sound.unlock(); setPopup(null); action(); }, [sound]);
-  const jars = useMemo(() => DRINKS.slice(0, shift.jars), [shift]);
-  const seconds = Math.ceil(game.timeLeft);
-  const covered = status === 'ready' || status === 'paused';
+  const split = level.rooms === 2;
+  const tickets = <TicketRails tickets={game.tickets} />;
+  const machine = <Machine stations={game.stations} selected={game.selected} onKnob={play.pressKnob} onCup={play.tapCup} />;
+  const shelf = <JarTray drinks={jars} onAdd={play.addIngredient} />;
   return (
-    <main className={css.game}>
-      <div className={css.board} inert={covered}>
-        <div className={css.window}>
-          <SkyWindow progress={1 - seconds / SHIFT_SECONDS} />
-          <Hud seconds={seconds} score={game.score} onPause={pause} />
-          <ul className={css.queue}>{game.customers.map((customer, place) => <Customer key={place} customer={customer} />)}</ul>
-        </div>
-        <div className={css.machine}>
-          <Popup event={popup} />
-          {game.stations.map((station, i) => (
-            <Station key={i} index={i} station={station} selected={game.selected === i} onKnob={play.pressKnob} onCup={play.tapCup} />
-          ))}
-        </div>
-        <JarTray drinks={jars} onAdd={play.addIngredient} />
+    <main className={css.game} dir="ltr">
+      <div className={css.all} inert={paused}>
+        <Header seconds={Math.ceil(game.timeLeft)} score={game.score} onPause={pause} />
+        {split ? (
+          <div className={css.view}>
+            <div className={css.rooms} data-room={room}>
+              <div className={css.room} inert={room !== 'tickets'}>{tickets}<WalkButton to="machine" stations={game.stations} onWalk={walk} /></div>
+              <div className={css.room} inert={room !== 'machine'}><div className={css.beside}>{machine}<WalkButton to="tickets" stations={game.stations} onWalk={walk} /></div>{shelf}</div>
+            </div>
+          </div>
+        ) : <div className={css.single}>{tickets}{machine}{shelf}</div>}
+        <Popup event={popup} />
       </div>
-      {covered && (
-        <PauseSheet
-          key={status} shift={shift} paused={status === 'paused'}
-          onStart={begin(play.start)} onRestart={begin(play.restart)} onLeave={onLeave}
-        />
-      )}
+      {status === 'counting' && <Countdown count={play.count} />}
+      {paused && <PausePanel level={level} onResume={again(play.resume)} onRestart={again(restart)} onLeave={onLeave} />}
     </main>
   );
 }

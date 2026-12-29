@@ -1,13 +1,13 @@
-.tray {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s2); background: var(--plum);
-  padding: var(--s3) var(--s3) max(var(--s3), env(safe-area-inset-bottom));
-}
+.shelf { flex: none; display: flex; justify-content: space-evenly; padding: var(--s3) var(--s2) var(--s2); background: var(--counter); border-block: 6px solid var(--seam); }
 .jar {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); min-height: 0;
-  border-radius: var(--r); background: var(--plum-soft); font-size: var(--t-label); font-weight: 700;
+  flex: 0 1 84px; display: grid; justify-items: center; gap: var(--s1); font-size: var(--t-small); font-weight: 700;
   transition: transform var(--press) var(--ease-out);
 }
-.jar:active { transform: scale(0.95); }
-.jar svg { width: 46px; flex: 0 1 46px; min-height: 0; }
-@media (hover: hover) and (pointer: fine) { .jar:hover { background: #4b3578; } }
-@media (max-width: 400px) { .tray { gap: var(--s1); padding-inline: var(--s2); } .jar { font-size: var(--t-small); } }
+.jar:active { transform: scale(0.94); }
+.glass {
+  position: relative; display: grid; place-items: center; width: min(66px, 94%); aspect-ratio: 0.86; margin-block-start: 9px; padding-block-start: 4px;
+  border: 4px solid #a9cfc0; border-radius: 16px 16px 10px 10px; background: #4d8a78;
+}
+.glass::before { content: ''; position: absolute; inset: -13px 12% auto; height: 11px; border-radius: 4px; background: #a9cfc0; }
+.glass svg { width: 80%; }
+@media (hover: hover) and (pointer: fine) { .jar:hover .glass { background: #5c9d8a; } }

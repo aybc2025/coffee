@@ -27,7 +27,7 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: null,
       includeAssets: ['icons/favicon-32.png', 'icons/apple-touch-icon.png'],
-      workbox: { cacheId: 'coffee', globPatterns: ['**/*.{js,css,html,woff2,png,mp3}'], cleanupOutdatedCaches: true },
+      workbox: { cacheId: 'coffee', globPatterns: ['**/*.{js,css,html,woff2,png,svg,mp3}'], cleanupOutdatedCaches: true },
       manifest: {
         id: `${BASE}app`, // Must differ from start_url. See README, "Installing".
         start_url: BASE,
@@ -39,8 +39,8 @@ export default defineConfig({
         dir: 'rtl',
         display: 'standalone',
         orientation: 'portrait',
-        theme_color: '#241640',
-        background_color: '#172b7a',
+        theme_color: '#4c2f1c',
+        background_color: '#6f4d33',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },

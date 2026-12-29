@@ -1,0 +1,6 @@
+.place { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; }
+.disc {
+  width: 120px; height: 120px; display: grid; place-items: center; border-radius: 50%; background: var(--pour); color: #fff;
+  font: 700 var(--t-hero)/1 var(--display); animation: drop var(--enter) var(--ease-out);
+}
+@keyframes drop { from { opacity: 0; transform: scale(0.8); } }

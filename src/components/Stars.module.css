@@ -1,5 +1,0 @@
-.small, .large { display: inline-flex; gap: 2px; }
-.small svg { width: 20px; height: 20px; }
-.large svg { width: 56px; height: 56px; }
-.on { fill: var(--sun); stroke: var(--sun); }
-.off { fill: none; stroke: var(--periwinkle); }

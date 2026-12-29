@@ -1,0 +1,6 @@
+.panel {
+  width: 100%; padding: var(--s6) var(--s4); border: 6px solid #14522f; border-radius: var(--r); background: var(--machine-deep);
+  text-align: center; animation: arrive var(--walk) var(--ease-out);
+}
+.panel h1 { font-size: var(--t-hero); }
+@keyframes arrive { from { transform: translateX(60px); opacity: 0; } }

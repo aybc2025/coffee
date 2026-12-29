@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// #shift-3, #how, #results. No hash is the list of shifts. The phone's Back button works.
+// #level-3, #how, #results. No hash is the board of levels. The phone's Back button works.
 function parse() {
   const hash = location.hash.slice(1);
-  const shift = /^shift-(\d+)$/.exec(hash);
-  if (shift) return { screen: 'game', shiftId: Number(shift[1]) };
-  return { screen: hash === 'how' || hash === 'results' ? hash : 'shifts' };
+  const level = /^level-(\d+)$/.exec(hash);
+  if (level) return { screen: 'game', levelId: Number(level[1]) };
+  return { screen: hash === 'how' || hash === 'results' ? hash : 'board' };
 }
 
 export function useRoute() {

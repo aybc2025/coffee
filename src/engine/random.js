@@ -1,4 +1,4 @@
-// Small seeded generator (mulberry32), so a shift can be replayed in a test.
+// Small seeded generator (mulberry32), so a game can be replayed in a test.
 export function makeRandom(seed) {
   let a = seed >>> 0;
   return () => {

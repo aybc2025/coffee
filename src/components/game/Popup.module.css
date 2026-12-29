@@ -1,6 +1,6 @@
-.place { position: absolute; z-index: 3; inset-inline: 0; inset-block-start: -24px; display: flex; justify-content: center; pointer-events: none; }
+.place { position: absolute; z-index: 4; inset-inline: 0; inset-block-start: calc(60px + env(safe-area-inset-top)); display: flex; justify-content: center; pointer-events: none; }
 .popup {
-  padding: var(--s2) var(--s4); border-radius: var(--r); background: var(--plum); color: var(--milk);
+  padding: var(--s2) var(--s4); border-radius: var(--r); background: var(--ink); color: var(--milk);
   font: 700 var(--t-title)/1.1 var(--display); opacity: 0; animation: show 1.2s var(--ease-out);
 }
 @keyframes show {

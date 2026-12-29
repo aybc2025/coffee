@@ -2,7 +2,7 @@ import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useSettings } from '../hooks/useSettings.jsx';
 import css from './UpdateBanner.module.css';
 
-// `visible` is false during a shift, so an update never interrupts play.
+// `visible` is false during a level, so an update never interrupts play.
 export default function UpdateBanner({ visible }) {
   const { t } = useSettings();
   const { needRefresh: [ready], updateServiceWorker } = useRegisterSW({

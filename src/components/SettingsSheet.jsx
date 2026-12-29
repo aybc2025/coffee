@@ -31,6 +31,7 @@ export default function SettingsSheet({ onClose }) {
         ))}
       </fieldset>
       <Toggle id="sound" label={t.sound} checked={settings.sound} onChange={(sound) => update({ sound })} />
+      <Toggle id="music" label={t.music} checked={settings.music} onChange={(music) => update({ music })} />
       <Toggle id="relaxed" label={t.relaxed} hint={t.relaxedHint} checked={settings.relaxed} onChange={(relaxed) => update({ relaxed })} />
       <Button onClick={onClose}>{t.done}</Button>
     </dialog>

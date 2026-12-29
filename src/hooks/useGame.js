@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { addIngredient, createGame, pressKnob, step, tapCup } from '../engine/engine.js';
 
-const newGame = (shift, relaxed) => createGame(shift, { seed: Math.floor(Math.random() * 2 ** 32), relaxed });
+const newGame = (level, relaxed) => createGame(level, { seed: Math.floor(Math.random() * 2 ** 32), relaxed });
 const MAX_FRAME = 0.1; // A stalled frame must not cost the player seconds.
+const COUNT_FROM = 3;
 
-// status: ready, playing, paused or closed. onEvent hears each engine event once.
-export function useGame(shift, relaxed, onEvent) {
-  const [status, setStatus] = useState('ready');
+// status: counting, playing, paused or closed. onEvent hears each engine event once,
+// and also `count` and `go` from the countdown.
+export function useGame(level, relaxed, onEvent) {
+  const [status, setStatus] = useState('counting');
+  const [count, setCount] = useState(COUNT_FROM);
   const [, redraw] = useReducer((n) => n + 1, 0);
   const game = useRef(null);
-  game.current ??= newGame(shift, relaxed);
+  game.current ??= newGame(level, relaxed);
   const heard = useRef(0);
   const listener = useRef(onEvent);
   useEffect(() => { listener.current = onEvent; });
@@ -20,6 +23,18 @@ export function useGame(shift, relaxed, onEvent) {
     heard.current = event.nonce;
     listener.current(event);
   }, []);
+
+  useEffect(() => {
+    if (status !== 'counting') return undefined;
+    listener.current({ kind: 'count' });
+    const timer = setTimeout(() => {
+      if (count > 1) return setCount(count - 1);
+      listener.current({ kind: 'go' });
+      setCount(0);
+      return setStatus('playing');
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [status, count]);
 
   useEffect(() => {
     if (status !== 'playing') return undefined;
@@ -53,12 +68,14 @@ export function useGame(shift, relaxed, onEvent) {
   return {
     game: game.current,
     status,
-    start: () => setStatus('playing'),
-    pause: useCallback(() => setStatus((s) => (s === 'playing' ? 'paused' : s)), []),
+    count,
+    pause: useCallback(() => setStatus((s) => (s === 'playing' || s === 'counting' ? 'paused' : s)), []),
+    resume: () => setStatus(count ? 'counting' : 'playing'),
     restart: () => {
-      game.current = newGame(shift, relaxed);
+      game.current = newGame(level, relaxed);
       heard.current = 0;
-      setStatus('playing');
+      setCount(COUNT_FROM);
+      setStatus('counting');
     },
     ...actions,
   };

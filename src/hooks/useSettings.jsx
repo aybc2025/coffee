@@ -1,14 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import en from '../i18n/en.js';
 import he from '../i18n/he.js';
-import { readStore, writeStore } from './storage.js';
+import { loadStore, writeStore } from './storage.js';
 
 const TEXT = { he, en };
 const SettingsContext = createContext(null);
 
 function load() {
-  const saved = readStore().settings ?? {};
-  return { lang: saved.lang === 'en' ? 'en' : 'he', sound: saved.sound !== false, relaxed: saved.relaxed === true };
+  const saved = loadStore().settings ?? {};
+  return { lang: saved.lang === 'en' ? 'en' : 'he', sound: saved.sound !== false, music: saved.music !== false, relaxed: saved.relaxed === true };
 }
 
 export function SettingsProvider({ children }) {

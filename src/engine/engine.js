@@ -1,24 +1,28 @@
-// The rules of a shift. No screen, sound or browser code belongs here.
+// The rules of a level. No screen, sound or browser code belongs here.
 // State is mutated in place; `event` describes the latest thing that happened
 // and is told apart from older ones by its `nonce`.
-import { FILL_SECONDS, MAX_SCOOPS, POUR, SHIFT_SECONDS } from '../config/constants.js';
-import { drinkKey, makeCustomer, nextGap } from './orders.js';
+import {
+  DISCARDED_SECONDS, FIRST_TICKETS_EVERY, FULL_POINTS_FOR, LEVEL_SECONDS, MAX_SCOOPS, NEXT_TICKET_AFTER,
+  POINTS, POUR_SECONDS, RELAXED_SECONDS, SERVE_WINDOW, SERVED_SECONDS,
+} from '../config/constants.js';
+import { drinkKey, makeOrder } from './orders.js';
 import { makeRandom } from './random.js';
-import { isPerfect, multiplierFor, scoreServe } from './scoring.js';
 
-const emptyStation = () => ({ items: [], fill: 0, pouring: false, rejected: false });
+// Phases: idle (empty), filled (can pour), wrong (nobody ordered it), pouring, ready (serve now),
+// overflowed, served and discarded (shown briefly, then a new cup arrives).
+const newStation = () => ({ phase: 'idle', items: [], time: 0, order: null, points: 0 });
 
-export function createGame(shift, { seed = 1, relaxed = false } = {}) {
-  const game = {
-    shift, relaxed, random: makeRandom(seed), nextId: 1,
-    timeLeft: SHIFT_SECONDS, over: false, score: 0, run: 0, selected: 0, event: null, nonce: 0,
-    stations: Array.from({ length: shift.stations }, emptyStation),
-    customers: Array(shift.customers).fill(null),
-    gaps: Array.from({ length: shift.customers }, (_, i) => i * 1.8),
-    stats: { served: 0, perfect: 0, lost: 0, bestRun: 0 },
+export function createGame(level, { seed = 1, relaxed = false } = {}) {
+  const random = makeRandom(seed);
+  return {
+    level, timeLeft: relaxed ? RELAXED_SECONDS : LEVEL_SECONDS, over: false, score: 0, bonus: 0, selected: 0,
+    event: null, nonce: 0,
+    queue: Array.from({ length: level.orders }, (_, i) => makeOrder(random, level, i + 1)),
+    tickets: Array(level.tickets).fill(null),
+    waits: Array.from({ length: level.tickets }, (_, i) => (i + 1) * FIRST_TICKETS_EVERY),
+    stations: Array.from({ length: level.stations }, newStation),
+    stats: { served: 0, best: 0, lost: 0 },
   };
-  arrive(game, 0);
-  return game;
 }
 
 function emit(game, kind, payload = {}) {
@@ -26,122 +30,121 @@ function emit(game, kind, payload = {}) {
   game.event = { kind, nonce: game.nonce, ...payload };
 }
 
-function arrive(game, place) {
-  const looksInUse = game.customers.filter(Boolean).map((c) => c.look);
-  game.customers[place] = makeCustomer(game.random, game.shift, { id: game.nextId++, relaxed: game.relaxed, looksInUse });
+export const isBusy = (station) => !['idle', 'filled', 'wrong'].includes(station.phase);
+
+// 0 to 1 while pouring.
+export const fillOf = ({ items, time }) => (items.length ? Math.min(time / POUR_SECONDS[items.length], 1) : 0);
+
+function pointsFor(secondsReady) {
+  const late = Math.max(0, secondsReady - FULL_POINTS_FOR) / (SERVE_WINDOW - FULL_POINTS_FOR);
+  return Math.round(POINTS.best - (POINTS.best - POINTS.least) * Math.min(late, 1));
 }
 
-function leave(game, place) {
-  game.customers[place] = null;
-  game.gaps[place] = nextGap(game.random, game.shift, game.timeLeft);
-}
-
-// idle: empty cup. filled: ready to pour. pouring: wait. ready: serve now. spoiled: rinse.
-export function stationPhase(station) {
-  if (station.rejected || station.fill >= POUR.overflow) return 'spoiled';
-  if (station.pouring) return station.fill >= POUR.ready ? 'ready' : 'pouring';
-  return station.items.length ? 'filled' : 'idle';
-}
-
-// The cup the jars go into: one already started, otherwise an empty one.
+// The jars fill a cup already started, otherwise the first empty one.
 function selectNextCup(game) {
-  const open = game.stations.map((s, i) => ({ s, i })).filter(({ s }) => !s.pouring);
-  const next = open.find(({ s }) => s.items.length) ?? open[0];
-  if (next) game.selected = next.i;
+  const next = [game.stations.findIndex((s) => s.phase === 'filled'), game.stations.findIndex((s) => s.phase === 'idle')];
+  game.selected = next.find((i) => i >= 0) ?? game.selected;
 }
 
-function clearStation(game, index) {
-  game.stations[index] = emptyStation();
-  if (game.stations[game.selected].pouring) game.selected = index;
+function stepStation(game, station, index, seconds) {
+  station.time += seconds;
+  const full = POUR_SECONDS[station.items.length];
+  if (station.phase === 'pouring' && station.time >= full) {
+    station.phase = 'ready';
+    emit(game, 'ready');
+  }
+  if (station.phase === 'ready' && station.time >= full + SERVE_WINDOW) {
+    station.phase = 'overflowed';
+    game.queue.unshift(station.order); // The customer still wants their coffee.
+    game.stats.lost += 1;
+    emit(game, 'overflow');
+  }
+  const gone = (station.phase === 'served' && station.time >= SERVED_SECONDS)
+    || (station.phase === 'discarded' && station.time >= DISCARDED_SECONDS);
+  if (gone) {
+    game.stations[index] = newStation();
+    if (isBusy(game.stations[game.selected])) game.selected = index;
+  }
+}
+
+function finish(game, kind) {
+  game.over = true;
+  if (kind === 'finished') {
+    game.bonus = Math.floor(game.timeLeft) * POINTS.perSecondLeft;
+    game.score += game.bonus;
+  }
+  emit(game, kind);
 }
 
 export function step(game, seconds) {
   if (game.over) return;
   game.timeLeft = Math.max(0, game.timeLeft - seconds);
-
-  for (const station of game.stations) {
-    if (!station.pouring || stationPhase(station) === 'spoiled') continue;
-    const wasReady = stationPhase(station) === 'ready';
-    station.fill += seconds / FILL_SECONDS[station.items.length];
-    if (!wasReady && stationPhase(station) === 'ready') emit(game, 'ready');
-    if (station.fill >= POUR.overflow) emit(game, 'overflow');
-  }
-
-  game.customers.forEach((customer, place) => {
-    if (customer) {
-      customer.patience -= seconds;
-      if (customer.patience > 0) return;
-      leave(game, place);
-      game.run = 0;
-      game.stats.lost += 1;
-      emit(game, 'lost', { customerId: customer.id });
-    } else {
-      game.gaps[place] -= seconds;
-      if (game.gaps[place] <= 0) arrive(game, place);
-    }
+  game.stations.forEach((station, i) => stepStation(game, station, i, seconds));
+  game.tickets.forEach((ticket, place) => {
+    if (ticket) return;
+    game.waits[place] -= seconds;
+    if (game.waits[place] <= 0 && game.queue.length) game.tickets[place] = game.queue.shift();
   });
-
-  if (game.timeLeft === 0) {
-    game.over = true;
-    emit(game, 'closed');
-  }
+  if (game.timeLeft === 0) finish(game, 'closed');
 }
 
 export function addIngredient(game, drink) {
   if (game.over) return;
   const station = game.stations[game.selected];
-  if (station.pouring) return emit(game, 'noCup');
+  if (isBusy(station)) return emit(game, 'noCup');
   if (station.items.length >= MAX_SCOOPS) return emit(game, 'cupFull');
   station.items.push(drink);
-  emit(game, 'added', { drink });
+  station.phase = 'filled';
+  emit(game, 'added');
 }
 
 // First tap selects a cup; tapping the selected cup empties it.
 export function tapCup(game, index) {
   const station = game.stations[index];
-  if (game.over || station.pouring) return;
-  if (game.selected === index && station.items.length) {
-    station.items = [];
-    emit(game, 'emptied');
+  if (game.over || isBusy(station)) return;
+  if (game.selected === index && station.items.length) discard(game, index);
+  else {
+    game.selected = index;
+    emit(game, 'selected');
   }
-  game.selected = index;
+}
+
+function discard(game, index) {
+  game.stations[index] = { ...newStation(), phase: 'discarded' };
+  if (game.selected === index) selectNextCup(game);
+  emit(game, 'discarded');
 }
 
 export function pressKnob(game, index) {
   if (game.over) return;
   const station = game.stations[index];
-  const phase = stationPhase(station);
-  if (phase === 'filled') {
-    station.pouring = true;
-    selectNextCup(game);
-    emit(game, 'pour');
-  } else if (phase === 'spoiled') {
-    clearStation(game, index);
-    emit(game, 'rinsed');
-  } else if (phase === 'ready') {
-    serve(game, index);
-  }
+  if (station.phase === 'filled') startPour(game, station);
+  else if (station.phase === 'wrong' || station.phase === 'overflowed') discard(game, index);
+  else if (station.phase === 'ready') serve(game, station);
 }
 
-function serve(game, index) {
-  const station = game.stations[index];
-  const wanted = drinkKey(station.items);
-  const customer = game.customers
-    .filter((c) => c && drinkKey(c.order) === wanted)
-    .sort((a, b) => a.patience - b.patience)[0];
-  if (!customer) {
-    station.rejected = true;
+// Starting a drink takes its ticket off the rail.
+function startPour(game, station) {
+  const place = game.tickets.findIndex((t) => t && drinkKey(t.items) === drinkKey(station.items));
+  if (place < 0) {
+    station.phase = 'wrong';
     return emit(game, 'noMatch');
   }
-  const { fill } = station;
-  const { stats } = game;
-  game.run += 1;
-  const points = scoreServe({ fill, patienceShare: customer.patience / customer.maxPatience, run: game.run });
+  station.order = game.tickets[place];
+  station.phase = 'pouring';
+  station.time = 0;
+  game.tickets[place] = null;
+  game.waits[place] = NEXT_TICKET_AFTER;
+  selectNextCup(game);
+  emit(game, 'pour');
+}
+
+function serve(game, station) {
+  const points = pointsFor(station.time - POUR_SECONDS[station.items.length]);
+  Object.assign(station, { phase: 'served', time: 0, points });
   game.score += points;
-  stats.served += 1;
-  if (isPerfect(fill)) stats.perfect += 1;
-  stats.bestRun = Math.max(stats.bestRun, game.run);
-  leave(game, game.customers.indexOf(customer));
-  clearStation(game, index);
-  emit(game, 'served', { points, perfect: isPerfect(fill), multiplier: multiplierFor(game.run), customerId: customer.id });
+  game.stats.served += 1;
+  if (points === POINTS.best) game.stats.best += 1;
+  emit(game, 'served', { points });
+  if (game.stats.served === game.level.orders) finish(game, 'finished');
 }

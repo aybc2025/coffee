@@ -2,7 +2,7 @@
   min-height: 52px; padding: var(--s2) var(--s6); border-radius: var(--r); font-weight: 700;
   transition: transform var(--press) var(--ease-out);
 }
-.main { background: var(--sun); color: var(--plum); font-size: var(--t-lead); }
+.main { background: #3f8419; color: #fff; font-size: var(--t-lead); }
 .quiet { border: 2px solid var(--milk); color: var(--milk); }
 .main:active, .quiet:active { transform: scale(0.97); }
-.main:focus-visible { outline-color: var(--milk); }
+

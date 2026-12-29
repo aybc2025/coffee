@@ -1,9 +1,0 @@
-.card {
-  position: relative; display: grid; justify-items: start; align-content: start; gap: var(--s1); text-align: start;
-  min-height: 88px; padding: var(--s3); border-radius: var(--r); background: var(--cobalt); font-size: var(--t-label);
-  transition: transform var(--press) var(--ease-out);
-}
-.card:active { transform: scale(0.97); }
-.card:disabled { background: none; box-shadow: inset 0 0 0 2px var(--cobalt); color: #c9d2fb; cursor: default; transform: none; }
-.name { font: 700 var(--t-title)/1 var(--display); }
-.score { font-variant-numeric: tabular-nums; }

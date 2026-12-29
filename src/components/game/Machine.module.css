@@ -1,0 +1,5 @@
+.machine {
+  display: grid; justify-content: center; grid-auto-rows: minmax(0, 1fr); min-height: 0; height: 100%; max-height: 300px; overflow: hidden;
+  border: 8px solid var(--machine-deep); border-radius: var(--r); background: var(--machine-deep); width: fit-content; justify-self: center; align-self: center;
+}
+.machine[data-rows='2'] { max-height: 560px; }

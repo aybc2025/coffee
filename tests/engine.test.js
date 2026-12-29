@@ -1,100 +1,94 @@
 import { describe, expect, it } from 'vitest';
-import { SHIFTS } from '../src/config/shifts.js';
-import { addIngredient, createGame, pressKnob, stationPhase, step, tapCup } from '../src/engine/engine.js';
+import { POUR_SECONDS } from '../src/config/constants.js';
+import { LEVELS } from '../src/config/levels.js';
+import { addIngredient, createGame, fillOf, pressKnob, step, tapCup } from '../src/engine/engine.js';
 
-const shift = { ...SHIFTS[2], patience: 60 };
+const level = LEVELS[2];
 const run = (game, seconds) => { for (let t = 0; t < seconds - 1e-9; t += 0.05) step(game, 0.05); };
-const kinds = (game) => game.event?.kind;
+const kind = (game) => game.event?.kind;
 
-// One customer who wants a single espresso, and an empty window beside them.
-function setup() {
-  const game = createGame(shift, { seed: 7 });
-  game.gaps = [99, 99, 99];
-  game.customers = [{ id: 1, look: 0, order: ['espresso'], patience: 60, maxPatience: 60 }, null, null];
+// One ticket on the rail, and three empty places that stay empty.
+function setup(items = ['espresso']) {
+  const game = createGame(level, { seed: 7 });
+  game.tickets = [{ id: 100, items }, null, null, null];
+  game.waits = [99, 99, 99, 99];
   return game;
+}
+function pour(game, items = ['espresso']) {
+  items.forEach((d) => addIngredient(game, d));
+  pressKnob(game, game.selected);
 }
 
 describe('pouring and serving', () => {
-  it('serves a matching drink and pays for a perfect pour', () => {
+  it('takes the ticket when the pour starts and moves to the next cup', () => {
     const game = setup();
-    addIngredient(game, 'espresso');
-    pressKnob(game, 0);
+    pour(game);
+    expect(kind(game)).toBe('pour');
+    expect(game.tickets[0]).toBeNull();
     expect(game.selected).toBe(1);
+  });
+
+  it('pays 1000 for serving straight away, then brings a new cup', () => {
+    const game = setup();
+    pour(game);
+    run(game, POUR_SECONDS[1] + 0.1);
+    expect(kind(game)).toBe('ready');
+    pressKnob(game, 0);
+    expect(game.event).toMatchObject({ kind: 'served', points: 1000 });
+    expect(game.score).toBe(1000);
+    expect(game.stations[0].phase).toBe('served');
+    run(game, 1.1);
+    expect(game.stations[0].phase).toBe('idle');
+  });
+
+  it('pays a little less for a late serve, never under 900', () => {
+    const game = setup();
+    pour(game);
+    run(game, POUR_SECONDS[1] + 1.8);
+    pressKnob(game, 0);
+    expect(game.score).toBeGreaterThanOrEqual(900);
+    expect(game.score).toBeLessThan(950);
+  });
+
+  it('ignores the knob until the cup is full', () => {
+    const game = setup();
+    pour(game);
     run(game, 5);
-    expect(stationPhase(game.stations[0])).toBe('ready');
     pressKnob(game, 0);
-    expect(game.event).toMatchObject({ kind: 'served', perfect: true, points: 196 });
-    expect(game.stats).toMatchObject({ served: 1, perfect: 1 });
-    expect(game.customers[0]).toBeNull();
-    expect(stationPhase(game.stations[0])).toBe('idle');
+    expect(game.stations[0].phase).toBe('pouring');
+    expect(fillOf(game.stations[0])).toBeCloseTo(5 / 9, 1);
   });
 
-  it('ignores the knob until the cup is nearly full', () => {
+  it('overflows, puts the order back in the queue, and can be thrown away', () => {
     const game = setup();
-    addIngredient(game, 'espresso');
+    const waiting = game.queue.length;
+    pour(game);
+    game.waits[0] = 99;
+    run(game, POUR_SECONDS[1] + 2.1);
+    expect(kind(game)).toBe('overflow');
+    expect(game.queue.length).toBe(waiting + 1);
+    expect(game.queue[0].id).toBe(100);
     pressKnob(game, 0);
-    run(game, 3);
-    pressKnob(game, 0);
-    expect(game.score).toBe(0);
-    expect(stationPhase(game.stations[0])).toBe('pouring');
-  });
-
-  it('says once that a cup is ready', () => {
-    const game = setup();
-    addIngredient(game, 'espresso');
-    pressKnob(game, 0);
-    run(game, 4.4);
-    expect(kinds(game)).toBe('ready');
-    const { nonce } = game;
+    expect(kind(game)).toBe('discarded');
     run(game, 1);
-    expect(game.nonce).toBe(nonce);
-  });
-
-  it('overflows once, then needs a rinse', () => {
-    const game = setup();
-    addIngredient(game, 'espresso');
-    pressKnob(game, 0);
-    run(game, 7);
-    expect(kinds(game)).toBe('overflow');
-    const { nonce } = game;
-    run(game, 1);
-    expect(game.nonce).toBe(nonce);
-    pressKnob(game, 0);
-    expect(kinds(game)).toBe('rinsed');
+    expect(game.stations[0].phase).toBe('idle');
     expect(game.score).toBe(0);
   });
 
-  it('keeps a drink nobody ordered and asks for a rinse', () => {
+  it('refuses a drink nobody ordered', () => {
     const game = setup();
-    addIngredient(game, 'milk');
+    pour(game, ['cinnamon']);
+    expect(kind(game)).toBe('noMatch');
+    expect(game.stations[0].phase).toBe('wrong');
     pressKnob(game, 0);
-    run(game, 5);
-    pressKnob(game, 0);
-    expect(kinds(game)).toBe('noMatch');
-    expect(stationPhase(game.stations[0])).toBe('spoiled');
+    expect(game.stations[0].phase).toBe('discarded');
   });
 
-  it('gives the cup to the matching customer with the least patience', () => {
-    const game = setup();
-    game.customers[2] = { id: 2, look: 1, order: ['espresso'], patience: 20, maxPatience: 60 };
-    addIngredient(game, 'espresso');
-    pressKnob(game, 0);
-    run(game, 5);
-    pressKnob(game, 0);
-    expect(game.event.customerId).toBe(2);
-  });
-
-  it('matches two ingredients in any order', () => {
-    const game = setup();
-    game.customers[0].order = ['milk', 'espresso'];
-    addIngredient(game, 'espresso');
-    addIngredient(game, 'milk');
-    addIngredient(game, 'milk');
-    expect(kinds(game)).toBe('cupFull');
-    pressKnob(game, 0);
-    run(game, 8);
-    pressKnob(game, 0);
-    expect(kinds(game)).toBe('served');
+  it('matches two ingredients in any order, and takes no third', () => {
+    const game = setup(['milk', 'espresso']);
+    pour(game, ['espresso', 'milk', 'milk']);
+    expect(kind(game)).toBe('pour');
+    expect(game.stations[0].items).toHaveLength(2);
   });
 });
 
@@ -103,55 +97,51 @@ describe('cups', () => {
     const game = setup();
     addIngredient(game, 'milk');
     tapCup(game, 1);
-    expect(game.stations[0].items).toEqual(['milk']);
     tapCup(game, 0);
     expect(game.stations[0].items).toEqual(['milk']);
     tapCup(game, 0);
-    expect(game.stations[0].items).toEqual([]);
+    expect(game.stations[0].phase).toBe('discarded');
   });
 
-  it('refuses ingredients when every cup is pouring, then frees the rinsed one', () => {
+  it('refuses ingredients when every cup is in use', () => {
     const game = setup();
-    [0, 1, 2].forEach((i) => { addIngredient(game, 'milk'); pressKnob(game, i); });
-    addIngredient(game, 'milk');
-    expect(kinds(game)).toBe('noCup');
-    run(game, 7);
-    pressKnob(game, 1);
-    expect(game.selected).toBe(1);
+    game.tickets = Array.from({ length: 4 }, (_, i) => ({ id: i, items: ['espresso'] }));
+    for (let i = 0; i < 4; i += 1) pour(game);
+    addIngredient(game, 'espresso');
+    expect(kind(game)).toBe('noCup');
   });
 });
 
-describe('customers and the clock', () => {
-  it('loses a customer whose patience runs out and resets the run', () => {
-    const game = setup();
-    game.run = 5;
-    game.customers[0].patience = 1;
-    run(game, 1.1);
-    expect(game.event).toMatchObject({ kind: 'lost', customerId: 1 });
-    expect(game.run).toBe(0);
-    expect(game.stats.lost).toBe(1);
+describe('the clock and the queue', () => {
+  it('hangs the first tickets one by one', () => {
+    const game = createGame(level, { seed: 1 });
+    run(game, 0.8);
+    expect(game.tickets.filter(Boolean)).toHaveLength(1);
+    run(game, 2.5);
+    expect(game.tickets.filter(Boolean)).toHaveLength(4);
   });
 
-  it('closes after 90 seconds and then ignores every action', () => {
-    const game = createGame(SHIFTS[0], { seed: 3 });
-    run(game, 91);
-    expect(game.over).toBe(true);
-    expect(kinds(game)).toBe('closed');
+  it('closes at two minutes and ignores later taps', () => {
+    const game = createGame(level, { seed: 1 });
+    run(game, 121);
+    expect(kind(game)).toBe('closed');
     addIngredient(game, 'milk');
-    expect(kinds(game)).toBe('closed');
+    expect(kind(game)).toBe('closed');
   });
 
-  it('replays the same shift from the same seed', () => {
-    const a = createGame(SHIFTS[9], { seed: 42 });
-    const b = createGame(SHIFTS[9], { seed: 42 });
-    run(a, 60);
-    run(b, 60);
-    expect(a.customers).toEqual(b.customers);
+  it('gives three minutes at the relaxed pace', () => {
+    expect(createGame(level, { relaxed: true }).timeLeft).toBe(180);
   });
 
-  it('waits longer at the relaxed pace', () => {
-    const normal = createGame(SHIFTS[0], { seed: 5 }).customers[0];
-    const relaxed = createGame(SHIFTS[0], { seed: 5, relaxed: true }).customers[0];
-    expect(relaxed.patience / normal.patience).toBeCloseTo(1.5);
+  it('ends early with 20 points a second once every order is served', () => {
+    const game = createGame({ ...level, orders: 1 }, { seed: 7 });
+    run(game, 0.8);
+    pour(game, game.tickets[0].items);
+    run(game, POUR_SECONDS[game.stations[0].items.length] + 0.5);
+    const before = Math.floor(game.timeLeft);
+    pressKnob(game, 0);
+    expect(kind(game)).toBe('finished');
+    expect(game.bonus).toBe(before * 20);
+    expect(game.score).toBe(1000 + game.bonus);
   });
 });

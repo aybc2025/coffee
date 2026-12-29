@@ -1,6 +1,6 @@
 # משמרת בוקר (Morning Shift)
 
-A coffee kiosk game for phones. Customers walk up with an order and limited patience. Fill the right cup, stop the pour in time, and serve them before they leave. Hebrew first, with English in settings. It installs to the home screen and works offline. There are no accounts and no server, and scores stay on the device.
+A coffee kiosk game for phones. Orders hang on a rail. Fill the right cups, start the pours, and serve each one the moment it is ready, before the two minutes run out. There are twelve levels, and from level 5 the orders and the machine are in separate rooms. Hebrew first, with English in settings. It installs to the home screen and works offline. There are no accounts and no server, and scores stay on the device.
 
 Play: https://aybc2025.github.io/coffee/
 
@@ -10,14 +10,14 @@ Play: https://aybc2025.github.io/coffee/
 |---|---|
 | `npm install` | Installs packages and turns on the commit checks |
 | `npm run dev` | Runs the game locally at `/coffee/` |
-| `npm test` | Tests the rules and the balance of every shift |
-| `npm run simulate` | Plays each shift 200 times at three skill levels, for tuning |
+| `npm test` | Tests the rules and the balance of every level |
+| `npm run simulate` | Plays each level 200 times at three skill levels, for tuning |
 | `npm run build` | Builds the site into `dist/` |
 
 ## Where things are
 
 - `src/engine/` holds the rules. It has no screen, sound or browser code, so it can be tested and simulated alone. It describes the latest thing that happened in `event`, and the screen and sounds react to that.
-- `src/config/` holds shifts, drinks and tuning numbers.
+- `src/config/` holds levels, drinks and tuning numbers.
 - `src/screens/`, `src/components/` and `src/art/` hold what you see. All art is drawn in code.
 - `src/hooks/` holds the game clock, progress, settings, sound and navigation.
 - `src/i18n/` holds every word, in `he.js` and `en.js`.
@@ -25,17 +25,18 @@ Play: https://aybc2025.github.io/coffee/
 
 ## Decisions to keep
 
-- **Star targets come from simulation.** After changing patience, pour times or points, run `npm run simulate` and update `stars` in `src/config/shifts.js`. The tests fail if a shift becomes too hard to pass or three stars become too easy.
-- **Relaxed pace never caps stars.** It lengthens patience and nothing else.
-- **Green means "ready to serve" and red means "late or lost".** Knob states also have their own icons, so colour is never the only signal.
-- **The machine sound is a real recording.** Each station plays a public domain recording of an espresso machine, from switch-on to switch-off (`src/audio/recordings/SOURCE.md`). Fully synthetic versions did not sound like a coffee machine. The bell, cup and knock sounds are made in code.
-- **Updates wait.** The new version banner never appears during a shift.
+- **Order targets come from simulation.** After changing pour times, points or level sizes, run `npm run simulate` and update `orders` in `src/config/levels.js`. The tests fail if a level becomes impossible or far too easy.
+- **Rooms keep their sides.** Tickets are on the left and the machine on the right in both languages, so only the words follow the reading direction.
+- **Green means "ready to serve", blue "can pour", red "throw away".** Each state also has its own icon, so colour is never the only signal.
+- **Pours start with a real recording** of an espresso machine (`src/audio/recordings/SOURCE.md`), because fully synthetic versions did not sound like one. The other sounds and the music are made in code.
+- **Progress from the first version carries over.** `src/hooks/storage.js` reads the old `coffee:v1` key once and never changes it.
+- **Updates wait.** The new version banner never appears during a level.
 
 ## Installing
 
 On Android use Chrome's menu, then **Install app**. On iPhone use Share, then **Add to Home Screen**.
 
-Every project under `aybc2025.github.io` shares one browser origin, so this app keeps to its own names: storage key `coffee:v1`, cache prefix `coffee`, scope `/coffee/`. The manifest `id` is `/coffee/app`, different from the start URL on purpose. If a phone says the app is already installed when it isn't, change that `id`, remove the old shortcut and install again.
+Every project under `aybc2025.github.io` shares one browser origin, so this app keeps to its own names: storage key `coffee:v2`, cache prefix `coffee`, scope `/coffee/`. The manifest `id` is `/coffee/app`, different from the start URL on purpose. If a phone says the app is already installed when it isn't, change that `id`, remove the old shortcut and install again.
 
 ## Publishing
 

@@ -1,0 +1,16 @@
+.screen { display: flex; flex-direction: column; overflow-x: clip; }
+.window { flex: none; height: calc(96px + env(safe-area-inset-top)); }
+.window svg { width: 100%; height: 100%; }
+.wall { flex: 1; display: grid; align-content: center; gap: var(--s4); padding: var(--s4) var(--s4) max(var(--s6), env(safe-area-inset-bottom)); }
+.wall p { max-width: 30ch; margin-inline: auto; margin-block-start: var(--s2); font-size: var(--t-lead); text-wrap: balance; }
+.cups { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); margin-block: var(--s4) var(--s2); }
+.cups button { position: relative; display: grid; justify-items: center; color: var(--line); transition: transform var(--press) var(--ease-out); }
+.cups button:active { transform: scale(0.95); }
+.cups button:disabled { cursor: default; transform: none; opacity: 0.75; }
+.cups svg { width: 100%; max-width: 84px; }
+.cups b { position: absolute; inset-block-start: 33%; left: 47.5%; transform: translateX(-50%); font: 700 var(--t-title)/1 var(--display); color: var(--milk); }
+.cups small { min-height: 20px; font-size: var(--t-small); line-height: 20px; font-variant-numeric: tabular-nums; }
+.next { animation: ready 1.6s ease-in-out 3; }
+.closed, .cleared { animation: none; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+@keyframes ready { 50% { transform: translateY(-4px); } }

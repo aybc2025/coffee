@@ -1,7 +1,0 @@
-.customer, .leaving { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 0; }
-.customer { animation: arrive var(--enter) var(--ease-out); }
-.leaving { opacity: 0; transform: translateY(24px); animation: leave var(--exit) var(--ease-out); }
-.person { flex: 0 1 118px; min-height: 0; width: 100%; padding-block-start: var(--s1); }
-.person svg { width: 100%; height: 100%; }
-@keyframes arrive { from { opacity: 0; transform: translateY(24px); } }
-@keyframes leave { from { opacity: 1; transform: none; } }

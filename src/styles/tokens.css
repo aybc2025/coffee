@@ -1,18 +1,25 @@
 :root {
-  --plum: #241640;       /* text, counter */
-  --plum-soft: #3d2a63;  /* jars */
-  --cobalt: #2443b5;     /* machine, patience */
-  --deep: #172b7a;       /* panels */
-  --periwinkle: #8fa2ea; /* resting icons, not text */
-  --dawn: #ffb98a;       /* sky, title */
-  --sun: #ffd23f;        /* main button, selected cup, stars */
-  --go: #43d17a;         /* coffee is ready to serve, only */
-  --tomato: #c93322;     /* lost or late, only */
-  --milk: #fff8f0;       /* tickets, light text */
+  --wall: #6f4d33;       /* brick wall */
+  --seam: #5a3b26;       /* gaps between bricks */
+  --counter: #7d5636;    /* jar shelf */
+  --floor: #4c2f1c;      /* below the shelf, page background */
+  --rail: #e2ba94;       /* ticket rail, window frame */
+  --paper: #edcfae;      /* tickets */
+  --ink: #3a2013;        /* text on paper */
+
+  --machine: #20764a;    /* machine body */
+  --machine-lit: #35a36b;/* spouts, shelf edge */
+  --machine-deep: #0b3b24; /* knob panel, level board */
+  --line: #7fd3a2;       /* drawings on the board */
+
+  --pour: #2f8fb0;       /* can pour, countdown, walking arrow */
+  --go: #4d9a21;         /* coffee is ready to serve, and the main button */
+  --stop: #c13d2c;       /* spoiled, or time running out */
+  --milk: #fff6ee;       /* light text, cups */
 
   --display: Karantina, Impact, sans-serif;
   --body: Assistant, Arial, sans-serif;
-  --t-small: 13px;      /* jar names on narrow phones, only */
+  --t-small: 13px;       /* jar names, only */
   --t-label: 15px;
   --t-body: 17px;
   --t-lead: 19px;
@@ -29,7 +36,8 @@
   --r: 14px;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --press: 120ms;
-  --exit: 200ms;
   --enter: 300ms;
+  --walk: 420ms;         /* from one room to the other */
 }

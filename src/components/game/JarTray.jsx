@@ -6,10 +6,10 @@ import css from './JarTray.module.css';
 function JarTray({ drinks, onAdd }) {
   const { t } = useSettings();
   return (
-    <div className={css.tray}>
+    <div className={css.shelf}>
       {drinks.map((drink) => (
         <button key={drink} type="button" className={css.jar} data-jar={drink} onClick={() => onAdd(drink)}>
-          <DrinkIcon drink={drink} />
+          <span className={css.glass}><DrinkIcon drink={drink} /></span>
           {t.drinks[drink]}
         </button>
       ))}
