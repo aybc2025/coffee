@@ -8,6 +8,7 @@ import SkyWindow from '../components/game/SkyWindow.jsx';
 import Station from '../components/game/Station.jsx';
 import { SHIFT_SECONDS } from '../config/constants.js';
 import { DRINKS } from '../config/drinks.js';
+import { stationPhase } from '../engine/engine.js';
 import { useAutoPause } from '../hooks/useAutoPause.js';
 import { useGame } from '../hooks/useGame.js';
 import { useSettings } from '../hooks/useSettings.jsx';
@@ -33,6 +34,11 @@ export default function GameScreen({ shift, onClose, onLeave }) {
     const timer = setTimeout(() => onClose({ shiftId: shift.id, score: game.score, stats: { ...game.stats } }), CLOSING_MS);
     return () => clearTimeout(timer);
   }, [status, game, shift, onClose]);
+
+  const pours = game.stations.filter((s) => ['pouring', 'ready'].includes(stationPhase(s))).length;
+  const pumping = status === 'playing' ? pours : 0;
+  const { brew } = sound;
+  useEffect(() => { brew(pumping); }, [brew, pumping]);
 
   const begin = useCallback((action) => () => { sound.unlock(); setPopup(null); action(); }, [sound]);
   const jars = useMemo(() => DRINKS.slice(0, shift.jars), [shift]);

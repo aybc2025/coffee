@@ -27,7 +27,8 @@ Play: https://aybc2025.github.io/coffee/
 
 - **Star targets come from simulation.** After changing patience, pour times or points, run `npm run simulate` and update `stars` in `src/config/shifts.js`. The tests fail if a shift becomes too hard to pass or three stars become too easy.
 - **Relaxed pace never caps stars.** It lengthens patience and nothing else.
-- **Yellow means "act now" and red means "late or lost".** Knob states also have their own icons, so colour is never the only signal.
+- **Green means "ready to serve" and red means "late or lost".** Knob states also have their own icons, so colour is never the only signal.
+- **Sounds are made in code.** `src/audio/machine.js` imitates an espresso machine: a pump while coffee pours, a beep when it is ready, steam when it is served. There are no audio files.
 - **Updates wait.** The new version banner never appears during a shift.
 
 ## Installing

@@ -5,7 +5,8 @@
   --deep: #172b7a;       /* panels */
   --periwinkle: #8fa2ea; /* resting icons, not text */
   --dawn: #ffb98a;       /* sky, title */
-  --sun: #ffd23f;        /* act now, only */
+  --sun: #ffd23f;        /* main button, selected cup, stars */
+  --go: #43d17a;         /* coffee is ready to serve, only */
   --tomato: #c93322;     /* lost or late, only */
   --milk: #fff8f0;       /* tickets, light text */
 

@@ -61,7 +61,9 @@ export function step(game, seconds) {
 
   for (const station of game.stations) {
     if (!station.pouring || stationPhase(station) === 'spoiled') continue;
+    const wasReady = stationPhase(station) === 'ready';
     station.fill += seconds / FILL_SECONDS[station.items.length];
+    if (!wasReady && stationPhase(station) === 'ready') emit(game, 'ready');
     if (station.fill >= POUR.overflow) emit(game, 'overflow');
   }
 

@@ -6,6 +6,6 @@
 .knob svg { width: 58%; }
 .knob:active { transform: scale(0.95); }
 .filled { background: var(--milk); border-color: var(--milk); color: var(--cobalt); }
-.ready { background: var(--sun); border-color: var(--milk); color: var(--plum); }
+.ready { background: var(--go); border-color: var(--milk); color: var(--plum); }
 .spoiled { background: var(--tomato); border-color: var(--milk); color: var(--milk); }
 .ready:focus-visible { outline-color: var(--plum); }

@@ -39,6 +39,17 @@ describe('pouring and serving', () => {
     expect(stationPhase(game.stations[0])).toBe('pouring');
   });
 
+  it('says once that a cup is ready', () => {
+    const game = setup();
+    addIngredient(game, 'espresso');
+    pressKnob(game, 0);
+    run(game, 4.4);
+    expect(kinds(game)).toBe('ready');
+    const { nonce } = game;
+    run(game, 1);
+    expect(game.nonce).toBe(nonce);
+  });
+
   it('overflows once, then needs a rinse', () => {
     const game = setup();
     addIngredient(game, 'espresso');

@@ -40,7 +40,7 @@ export default {
     'Each customer shows what they want. The bar shows how much patience they have left.',
     'Tap jars to fill the marked cup. Two pictures on a ticket mean two taps.',
     'Tap the button above the cup to start pouring.',
-    'When the button turns yellow, serve. An exactly full cup is worth more.',
+    'When the button turns green, serve. An exactly full cup is worth more.',
     'Waited too long? The cup overflows and needs a rinse.',
     'Made a mistake? Tap the marked cup to empty it before you pour.',
   ],
