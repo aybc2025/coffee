@@ -1,0 +1,13 @@
+.tray {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--s2); background: var(--plum);
+  padding: var(--s3) var(--s3) max(var(--s3), env(safe-area-inset-bottom));
+}
+.jar {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); min-height: 0;
+  border-radius: var(--r); background: var(--plum-soft); font-size: var(--t-label); font-weight: 700;
+  transition: transform var(--press) var(--ease-out);
+}
+.jar:active { transform: scale(0.95); }
+.jar svg { width: 46px; flex: 0 1 46px; min-height: 0; }
+@media (hover: hover) and (pointer: fine) { .jar:hover { background: #4b3578; } }
+@media (max-width: 400px) { .tray { gap: var(--s1); padding-inline: var(--s2); } .jar { font-size: var(--t-small); } }

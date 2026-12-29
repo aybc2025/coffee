@@ -1,0 +1,34 @@
+:root {
+  --plum: #241640;       /* text, counter */
+  --plum-soft: #3d2a63;  /* jars */
+  --cobalt: #2443b5;     /* machine, patience */
+  --deep: #172b7a;       /* panels */
+  --periwinkle: #8fa2ea; /* resting icons, not text */
+  --dawn: #ffb98a;       /* sky, title */
+  --sun: #ffd23f;        /* act now, only */
+  --tomato: #c93322;     /* lost or late, only */
+  --milk: #fff8f0;       /* tickets, light text */
+
+  --display: Karantina, Impact, sans-serif;
+  --body: Assistant, Arial, sans-serif;
+  --t-small: 13px;      /* jar names on narrow phones, only */
+  --t-label: 15px;
+  --t-body: 17px;
+  --t-lead: 19px;
+  --t-title: 28px;
+  --t-display: 40px;
+  --t-hero: 64px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --r: 14px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press: 120ms;
+  --exit: 200ms;
+  --enter: 300ms;
+}

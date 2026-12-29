@@ -1,0 +1,13 @@
+.place { position: absolute; z-index: 3; inset-inline: 0; inset-block-start: -24px; display: flex; justify-content: center; pointer-events: none; }
+.popup {
+  padding: var(--s2) var(--s4); border-radius: var(--r); background: var(--plum); color: var(--milk);
+  font: 700 var(--t-title)/1.1 var(--display); opacity: 0; animation: show 1.2s var(--ease-out);
+}
+@keyframes show {
+  0% { opacity: 0; transform: translateY(12px); }
+  12%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes hold { 0%, 95% { opacity: 1; } 100% { opacity: 0; } }
+/* The message stays for its full time; only the movement goes. */
+@media (prefers-reduced-motion: reduce) { .popup { animation: hold 1.2s linear !important; animation-duration: 1.2s !important; } }

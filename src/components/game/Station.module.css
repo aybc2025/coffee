@@ -1,0 +1,5 @@
+.station { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.nozzle { flex: none; width: 40px; height: 12px; margin-block-start: var(--s2); border-radius: 0 0 var(--r) var(--r); background: var(--milk); }
+.cup { flex: 1 1 0; min-height: 0; width: 100%; transition: transform var(--press) var(--ease-out); transform-origin: bottom; }
+.cup:active { transform: scale(0.97); }
+.cup svg { width: 100%; height: 100%; overflow: hidden; }

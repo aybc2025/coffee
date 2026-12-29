@@ -1,0 +1,11 @@
+.knob {
+  width: min(72px, 88%); aspect-ratio: 1; flex: none; display: grid; place-items: center; border-radius: 50%;
+  border: 5px solid var(--deep); background: var(--deep); color: var(--periwinkle);
+  transition: transform var(--press) var(--ease-out);
+}
+.knob svg { width: 58%; }
+.knob:active { transform: scale(0.95); }
+.filled { background: var(--milk); border-color: var(--milk); color: var(--cobalt); }
+.ready { background: var(--sun); border-color: var(--milk); color: var(--plum); }
+.spoiled { background: var(--tomato); border-color: var(--milk); color: var(--milk); }
+.ready:focus-visible { outline-color: var(--plum); }

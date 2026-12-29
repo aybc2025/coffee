@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -e
+if [ -d "node_modules" ] && [ -f "package.json" ]; then
+  if [ ! -f "package-lock.json" ]; then
+    echo "commit blocked: package-lock.json is missing. Run: npm install"
+    exit 1
+  fi
+  if ! git diff --cached --name-only | grep -q "^package-lock.json$" \
+     && ! git ls-files --error-unmatch package-lock.json > /dev/null 2>&1; then
+    echo "commit blocked: package-lock.json is not tracked. Run: git add package-lock.json"
+    exit 1
+  fi
+fi
+bash "$(dirname "$0")/secret-scan.sh"

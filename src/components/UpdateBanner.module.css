@@ -1,0 +1,7 @@
+.banner {
+  position: fixed; z-index: 10; inset-block-end: max(var(--s4), env(safe-area-inset-bottom)); inset-inline: var(--s4);
+  max-width: 448px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between;
+  padding: var(--s2) var(--s4); border-radius: var(--r); background: var(--milk); color: var(--plum);
+}
+.banner button { min-height: 44px; padding: 0 var(--s4); border-radius: var(--r); background: var(--sun); font-weight: 700; }
+.banner :focus-visible { outline-color: var(--plum); }

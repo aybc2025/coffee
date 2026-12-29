@@ -1,0 +1,9 @@
+.screen { padding-block-end: max(var(--s8), env(safe-area-inset-bottom)); }
+.header {
+  display: grid; grid-template-columns: 1fr 160px; align-items: center; overflow: hidden; background: var(--dawn); color: var(--plum);
+  padding: calc(var(--s4) + env(safe-area-inset-top)) var(--s4) 0; height: calc(190px + env(safe-area-inset-top));
+}
+.header h1 { font-size: var(--t-hero); }
+.person { align-self: end; }
+.actions, .grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); padding: var(--s4) var(--s4) 0; }
+.actions > :first-child { grid-column: 1 / -1; }

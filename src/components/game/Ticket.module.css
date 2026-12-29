@@ -1,0 +1,7 @@
+.ticket { width: 100%; display: grid; gap: 6px; padding: 6px; border-radius: var(--r); background: var(--milk); }
+.items { display: flex; justify-content: center; gap: 2px; }
+.items svg { width: 34px; height: 34px; flex: 0 1 auto; }
+.bar, .late { height: 9px; border-radius: 5px; overflow: hidden; background: rgb(36 22 64 / 0.16); }
+.bar i, .late i { display: block; height: 100%; background: var(--cobalt); transform-origin: left; }
+[dir='rtl'] .bar i, [dir='rtl'] .late i { transform-origin: right; }
+.late i { background: var(--tomato); }
