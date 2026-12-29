@@ -27,7 +27,7 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: null,
       includeAssets: ['icons/favicon-32.png', 'icons/apple-touch-icon.png'],
-      workbox: { cacheId: 'coffee', globPatterns: ['**/*.{js,css,html,woff2,png}'], cleanupOutdatedCaches: true },
+      workbox: { cacheId: 'coffee', globPatterns: ['**/*.{js,css,html,woff2,png,mp3}'], cleanupOutdatedCaches: true },
       manifest: {
         id: `${BASE}app`, // Must differ from start_url. See README, "Installing".
         start_url: BASE,

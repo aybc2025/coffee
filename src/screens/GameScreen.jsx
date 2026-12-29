@@ -35,10 +35,12 @@ export default function GameScreen({ shift, onClose, onLeave }) {
     return () => clearTimeout(timer);
   }, [status, game, shift, onClose]);
 
-  const pours = game.stations.filter((s) => ['pouring', 'ready'].includes(stationPhase(s))).length;
-  const pumping = status === 'playing' ? pours : 0;
-  const { brew } = sound;
-  useEffect(() => { brew(pumping); }, [brew, pumping]);
+  const { brew, hold } = sound;
+  const pouring = game.over ? '' : game.stations
+    .flatMap((s, i) => (['pouring', 'ready'].includes(stationPhase(s)) ? [i] : []))
+    .join();
+  useEffect(() => { brew(pouring ? pouring.split(',').map(Number) : []); }, [brew, pouring]);
+  useEffect(() => { if (status === 'paused') hold(); }, [hold, status]);
 
   const begin = useCallback((action) => () => { sound.unlock(); setPopup(null); action(); }, [sound]);
   const jars = useMemo(() => DRINKS.slice(0, shift.jars), [shift]);

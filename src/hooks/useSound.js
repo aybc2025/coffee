@@ -21,6 +21,8 @@ export function useSound(enabled) {
   }, [enabled]);
 
   const play = useCallback((name) => machine.current?.play(name), []);
-  const brew = useCallback((cups) => machine.current?.brew(cups), []);
-  return useMemo(() => ({ unlock, play, brew }), [unlock, play, brew]);
+  const brew = useCallback((stations) => machine.current?.brew(stations), []);
+  // Freezes every sound mid-way; unlock() carries on from the same point.
+  const hold = useCallback(() => context.current?.suspend(), []);
+  return useMemo(() => ({ unlock, play, brew, hold }), [unlock, play, brew, hold]);
 }
